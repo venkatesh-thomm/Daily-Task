@@ -53,11 +53,11 @@ export KOPS_STATE_STORE=s3://venkatesh_dem1
 
 # Create a Kubernetes cluster configuration
 kops create cluster venkatesh.k8s.local \
-  --zones us-east-1a,us-east-1b,us-east-1c \
+  --zones us-east-1a,us-east-1b \
   --control-plane-count=1 \
   --control-plane-size=c7i-flex.large \
   --control-plane-volume-size=30 \
-  --node-count=3 \
+  --node-count=2 \
   --node-size=t3.micro \
   --node-volume-size=20 \
   --image=ami-02fffd5f990bcc920 \

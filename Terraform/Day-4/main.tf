@@ -128,7 +128,9 @@ resource "aws_instance" "ec2" {
 
     chmod +x kubectl
     mv kubectl /usr/local/bin/kubectl
-
+    
+    export KOPS_STATE_STORE=s3://venkatesh_dem1
+    
     # Verify installations
     kops version
     kubectl version --client
