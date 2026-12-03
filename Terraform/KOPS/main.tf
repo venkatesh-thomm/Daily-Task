@@ -20,7 +20,7 @@ data "aws_subnets" "public" {
 
 # 4. Security group for EC2 instances
 resource "aws_security_group" "ec2-sg" {
-  name        = "-ec2-sg"
+  name        = "ec2-sg"
   description = "Security group for Terraform drift lab"
   vpc_id      = data.aws_vpc.default.id
 
@@ -93,7 +93,7 @@ resource "aws_instance" "ec2" {
   instance_type               = var.instance_type
   associate_public_ip_address = true
   subnet_id                   = data.aws_subnets.public.ids[0]
-
+  key_name                    = aws_key_pair.ec2_key.key_name
 
   vpc_security_group_ids = [
     aws_security_group.ec2-sg.id
@@ -129,8 +129,40 @@ resource "aws_instance" "ec2" {
     chmod +x kubectl
     mv kubectl /usr/local/bin/kubectl
     
-    export KOPS_STATE_STORE=s3://venkatesh_dem1
     
+    # Configure kOps state store
+    export KOPS_STATE_STORE=s3://venkatesh-dem1
+    
+    # Wait before updating cluster
+    echo "Waiting 10 seconds before cluster..."
+    sleep 10
+    
+    # Create Kubernetes cluster
+    kops create cluster venkatesh.k8s.local \
+      --zones us-east-1a,us-east-1b \
+      --control-plane-count=1 \
+      --control-plane-size=c7i-flex.large \
+      --control-plane-volume-size=30 \
+      --node-count=2 \
+      --node-size=t3.micro \
+      --node-volume-size=20 \
+      --image=ami-02fffd5f990bcc920 \
+      --yes
+
+    # Wait before updating cluster
+    echo "Waiting 120 seconds before updating cluster..."
+    sleep 120
+
+    # Update cluster configuration
+    kops update cluster \
+      --name venkatesh.k8s.local \
+      --yes \
+      --admin
+
+    # Validate cluster
+    kops validate cluster \
+      --wait 10m
+
     # Verify installations
     kops version
     kubectl version --client
@@ -149,3 +181,38 @@ resource "aws_instance" "ec2" {
     }
   )
 }
+
+
+
+
+
+resource "terraform_data" "kops_cleanup" {
+
+  input = {
+    public_ip   = aws_instance.ec2.public_ip
+    private_key = tls_private_key.ec2_key.private_key_pem
+    username    = "ec2-user"
+  }
+
+  depends_on = [
+    aws_instance.ec2
+  ]
+
+  connection {
+    type        = "ssh"
+    user        = self.input.username
+    host        = self.input.public_ip
+    private_key = self.input.private_key
+    timeout     = "7m"
+  }
+
+  provisioner "remote-exec" {
+    when = destroy
+
+    inline = [
+      "export KOPS_STATE_STORE=s3://venkatesh-dem1",
+      "kops delete cluster venkatesh.k8s.local --yes"
+    ]
+  }
+}
+

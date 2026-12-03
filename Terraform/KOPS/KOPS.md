@@ -44,7 +44,7 @@ aws s3 mb s3://venkatesh_dem1
 aws s3 ls
 
 # Configure the kOps state store
-export KOPS_STATE_STORE=s3://venkatesh_dem1
+export KOPS_STATE_STORE=s3://venkatesh-dem1
 
 
 # ==========================================
@@ -141,3 +141,7 @@ kubectl label pod mypod topology.kubernetes.io/region- topology.kubernetes.io/zo
 
 # Delete the Kubernetes cluster and associated AWS resources
 kops delete cluster --name venkatesh.k8s.local --yes
+
+
+### user_script can be viewd in this path
+sudo tail -100 /var/log/cloud-init-output.log
