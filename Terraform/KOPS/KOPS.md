@@ -1,8 +1,8 @@
 # How to Create Kops Cluster, Labels & Selectors (part-1)
 
-# ==========================================
+# ############
 # 1. INSTALL KOPS AND KUBECTL
-# ==========================================
+# ############
 
 # Download the latest kOps binary
 curl -Lo kops https://github.com/kubernetes/kops/releases/download/$(curl -s https://api.github.com/repos/kubernetes/kops/releases/latest | grep tag_name | cut -d '"' -f 4)/kops-linux-amd64
@@ -29,9 +29,9 @@ kops version
 kubectl version
 
 
-# ==========================================
+# ############
 # 2. CONFIGURE AWS AND KOPS STATE STORE
-# ==========================================
+# ############
 
 # List all S3 buckets
 aws s3 ls
@@ -47,9 +47,9 @@ aws s3 ls
 export KOPS_STATE_STORE=s3://venkatesh-dem1
 
 
-# ==========================================
+# ############
 # 3. CREATE KUBERNETES CLUSTER
-# ==========================================
+# ############
 
 # Create a Kubernetes cluster configuration
 kops create cluster venkatesh.k8s.local \
@@ -67,9 +67,9 @@ kops create cluster venkatesh.k8s.local \
 kops update cluster --name venkatesh.k8s.local --yes --admin
 
 
-# ==========================================
+# ############
 # 4. VERIFY KUBERNETES CLUSTER
-# ==========================================
+# ############
 
 # List all Kubernetes nodes
 kubectl get nodes
@@ -81,9 +81,9 @@ kubectl get no
 kubectl get no -o wide
 
 
-# ==========================================
+# ############
 # 5. CREATE AND MANAGE PODS
-# ==========================================
+# ############
 
 # Create a pod named pod-1 using the nginx image
 kubectl run pod-1 --image=nginx
@@ -101,9 +101,9 @@ vim pod.yml
 kubectl create -f pod.yml
 
 
-# ==========================================
+# ############
 # 6. FILTER PODS USING LABELS
-# ==========================================
+# ############
 
 # List pods with app=zomato label
 kubectl get po -l app=zomato
@@ -118,9 +118,9 @@ kubectl get po -l app=swiggy,env=dev
 kubectl get po --show-labels
 
 
-# ==========================================
+# ############
 # 7. ADD AND REMOVE LABELS
-# ==========================================
+# ############
 
 # Add app=swiggy and env=dev labels to pod-1
 kubectl label pod pod-1 app=swiggy env=dev
@@ -135,9 +135,9 @@ kubectl label pod mypod loc-
 kubectl label pod mypod topology.kubernetes.io/region- topology.kubernetes.io/zone-
 
 
-# ==========================================
+# ############
 # 8. DELETE KUBERNETES CLUSTER
-# ==========================================
+# ############
 
 # Delete the Kubernetes cluster and associated AWS resources
 kops delete cluster --name venkatesh.k8s.local --yes
