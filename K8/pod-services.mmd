@@ -1,0 +1,25 @@
+flowchart LR
+    subgraph CLUSTER["Kubernetes Cluster"]
+        POD["Pod: my-pod\nnginx:latest\nContainer Port: 80"]
+
+        subgraph CIPSERVICE["ClusterIP Service"]
+            CI["my-service\nPort: 80\nTargetPort: 80"]
+        end
+
+        subgraph NPSERVICE["NodePort Service"]
+            NP["my-service-nodeport\nPort: 80\nTargetPort: 80\nNodePort: 30007"]
+        end
+
+        subgraph LBSERVICE["LoadBalancer Service"]
+            LB["my-service-loadbalancer\nPort: 80\nTargetPort: 80"]
+        end
+    end
+
+    CLUSTERCLIENT["Cluster Client"] --> CI
+    EXTERNALUSER["External User"] -->|Node: 30007| NP
+    INTERNET["Internet"] --> CLOUDLB["Cloud Load Balancer"]
+    CLOUDLB --> LB
+
+    CI -->|app: my-app| POD
+    NP -->|app: my-app| POD
+    LB -->|app: my-app| POD
