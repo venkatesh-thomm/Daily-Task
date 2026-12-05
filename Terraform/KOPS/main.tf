@@ -129,13 +129,12 @@ resource "aws_instance" "ec2" {
     chmod +x kubectl
     mv kubectl /usr/local/bin/kubectl
     
-    
     # Configure kOps state store
     export KOPS_STATE_STORE=s3://venkatesh-dem1
     
     # Wait before updating cluster
-    echo "Waiting 10 seconds before cluster..."
-    sleep 10
+    echo "Waiting 5 seconds before cluster..."
+    sleep 5
     
     # Create Kubernetes cluster
     kops create cluster venkatesh.k8s.local \
@@ -150,8 +149,8 @@ resource "aws_instance" "ec2" {
       --yes
 
     # Wait before updating cluster
-    echo "Waiting 120 seconds before updating cluster..."
-    sleep 120
+    echo "Waiting 5 seconds before updating cluster..."
+    sleep 5
 
     # Update cluster configuration
     kops update cluster \
